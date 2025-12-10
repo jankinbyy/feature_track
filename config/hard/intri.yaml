@@ -1,0 +1,46 @@
+Transformation (cam0):
+-----------------------
+T_ci:  (imu0 to cam0): 
+[[-0.99921637 -0.02995234 -0.0258748  -0.00097025]
+ [ 0.02421023  0.05466202 -0.99821136  0.0296968 ]
+ [ 0.03131314 -0.99805557 -0.05389403 -0.11867913]
+ [ 0.          0.          0.          1.        ]]
+
+T_ic:  (cam0 to imu0): 
+[[-0.99921637  0.02421023  0.03131314  0.00202776]
+ [-0.02995234  0.05466202 -0.99805557 -0.12010071]
+ [-0.0258748  -0.99821136 -0.05389403  0.02322248]
+ [ 0.          0.          0.          1.        ]]
+
+timeshift cam0 to imu0: [s] (t_imu = t_cam + shift)
+0.0190016862211
+
+cam0
+-----
+  Camera model: pinhole
+  Focal length: [354.82995, 354.6063]
+  Principal point: [427.7862, 236.9565]
+  Distortion model: equidistant
+  Distortion coefficients: [-0.0379465, 0.00475389, -0.00323877, 0.00180394]
+  Type: aprilgrid
+  Tags: 
+    Rows: 6
+    Cols: 6
+    Size: 0.088 [m]
+    Spacing 0.0264 [m]
+
+IMU configuration
+=================
+
+IMU0:
+ ----------------------------
+  Update rate: 100
+  Accelerometer:
+    Noise density: 0.00146206938475 
+    Noise density (discrete): 0.0146206938475 
+    Random walk: 2.95642021619e-05
+  Gyroscope:
+    Noise density: 0.0811930854062
+    Noise density (discrete): 0.811930854062 
+    Random walk: 0.000901424421475
+

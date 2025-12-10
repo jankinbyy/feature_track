@@ -1,0 +1,186 @@
+%YAML:1.0
+use_sleep: 0
+use_glog: 0   #   是否开启 glog  记录运行过程的 debug 信息
+use_new_para: 0
+check_para: 0
+save_img: 1
+new_para_path: "/app/calib/extrinsics.yaml"
+new_intrinsics_path: "/app/calib/intrinsics.yaml"
+
+down_sample: 1              # 降低一倍图像进入前端的数据
+process_ratio: 1            # 每多少次前端，进行一次后端优化，默认为2，置为1会提高精度，增加cpu占用
+observation_times: 4        # 后端稳定跟踪的数目（无需修改）
+
+missing_data_detection: 1   # 是否开启传感器异常漏帧数据检测
+camera_interval: 0.3        # camera 判定数据丢失的阈值，大于该值的时间段内无数据，判定为传感器数据丢失
+imu_wheel_interval: 0.3     # imu & wheel 判定数据丢失的阈值，大于该值的时间段内无数据，判定为传感器数据丢失
+
+#support: 1 imu 1 cam; 1 imu 2 cam: 2 cam;
+imu: 1                      # 是否使用imu数据
+imu_degree: 0
+num_of_cam: 1               # 单目 or 双目
+
+#imu parameters  此处填入IMU内参标定结果    
+acc_n: 0.1               # accelerometer measurement noise standard deviation.
+gyr_n: 0.01               # gyroscope measurement noise standard deviation.
+acc_w: 0.001             # accelerometer bias random work noise standard deviation.0.001
+gyr_w: 0.0001            # gyroscope bias random work noise standard deviation.0.0001
+g_norm: 9.81007     # gravity magnitude
+#wheel parameters
+wheel_velocity_noise_sigma: 0.023 
+wheel_gyro_noise_sigma: 0.01  # 1.1980956647527209e-03  # 轮速计角速度噪声， 与 gyr_n 保持一致
+
+# 噪声重新传播
+use_noise_recalculate: 0
+max_noise_f: 3.0
+weight_noise: 20.0
+weight_noise_q: 10.0
+max_noise_f_q: 3.0
+
+#frontend parameters
+histogram: "none"          # 图像滤波方式：histogram, clane, none 直方图滤波可能耗时在1ms
+use_gpu: 0                  # 是否使用gpu加速
+use_gpu_acc_flow: 0         # 是否使用gpu光流加速
+use_vilib: 0                # 是否使用vilib角点
+fast: 1                     # 是否使用fast角点
+fast_thre: 80               # fast角点阈值
+consider_unstable_pts: 0    # 不稳定跟踪像素阈值
+use_reject_f: 1            # ransac耗时在0.5ms
+max_cnt: 100                # max feature number in feature tracking
+min_dist: 30                # min distance between two features
+depth_thd: 300.0            # 使用深度拒绝一些外点
+
+fisheye_mask: 0             # 是否使用鱼眼mask
+ground_mask: 0              # 是否使用地面mask
+camera_height: 0.5          # 相机距离地面高度
+mask_width: 4.0             # 左右宽几米内的地面的特征点被mask
+mask_range: 3.0             # 前方几米内的地面的特征点被mask
+
+use_slippage_detection: 1    # 0 不检验; 1 卡方检验; 2 t检验;  3 Z检验
+test_threshold: 5.0        # 轮速计打滑检验阈值
+
+use_PnP_QPEP: 0             # 是否使用QPEP的pnp方式
+use_evo_AprilTag: 0         # 系统是否使用AprilTag重定位评估
+
+use_trigger: 0              # 是否使用 trigger信号触发
+trigger_topic: "/gpio_ss"   # trigger 信号话题名称
+
+use_reset_trigger: 1        # 是否使用reset trigger信号触发
+reset_trigger_topic: "/reset_trigger"  #reset trigger 信号话题名称
+
+imu_topic: "/Ser_imu"       # imu的话题名
+
+wheel_topic: "/Ser_odom"    # 轮速计的话题名
+wheel_msg: "TwistStamped"   # 轮速计的消息类型
+image0_topic: "/camera/rgb/image_raw" # 相机的话题名
+
+output_path: " "            # 输出路径
+
+cam0_calib: "bsd_cam_0501.yaml" # 相机参数
+
+image_scaling_ratio: 1      # 图片缩放比例  0.5:缩小一倍
+image_width: 864
+image_height: 480
+
+gps: 1         #use gps
+gps_topic:  "/GPS_fix"
+
+#wheel_sx_topic: "none"
+wheel_sx_topic: "/pose_graph_optimization_node/sx_factor"
+
+zupt_imu_thd: 0.15      # 静止初始化的imu加速度标准差阈值
+zupt_window: 300            # 静止初始化化的imu的数据个数
+
+# Extrinsic parameter between IMU and Camera.
+estimate_extrinsic: 0      # 0  Have an accurate extrinsic parameters. We will trust the following imu^R_cam, imu^T_cam, don't change it.
+  # 1  Have an initial guess about extrinsic parameters. We will optimize around your initial guess.
+# 2  Don't know anything about extrinsic parameters. You don't need to give R,T. We will try to calibrate it. Do some rotation movement at beginning.
+
+extrinsic_type: 2           # 0 ALL
+  # 1 Only translation
+  # 2 Only Rotation
+  # 3 no z
+# 4 no rotation and no z
+body_T_cam0: !!opencv-matrix  ### 0 度
+  rows: 4
+  cols: 4
+  dt: d
+  data: [-0.99921637, 0.02421023,0.03131314,     0,
+         -0.02995234,  0.05466202, -0.99805557,  0.08655,
+         -0.0258748,  -0.99821136, -0.05389403,   0.0082,
+          0   , 0          ,      0    ,       1 ]
+# Extrinsic parameter between IMU and Wheel.
+estimate_wheel_extrinsic: 0   # 0  Have an accurate extrinsic parameters. We will trust the following imu^R_cam, imu^T_cam, don't change it.
+  # 1  Have an initial guess about extrinsic parameters. We will optimize around your initial guess.
+# 2  Don't know anything about extrinsic parameters. You don't need to give R,T. We will try to calibrate it. Do some rotation movement at beginning.
+# If you choose 0 or 1, you should write down the following matrix.
+
+extrinsic_type_wheel: 0       # 0 ALL
+  # 1 Only translation
+  # 2 Only Rotation
+# 3 no z
+# 4 no rotation and no z
+
+body_T_wheel: !!opencv-matrix  ### 0 度
+  rows: 4
+  cols: 4
+  dt: d
+ ###########ESL2车
+  data: [ 0       ,-1       , 0 ,  0,
+          1       , 0       , 0 , -0.02349,
+          0       , 0       , 1 , -0.1239,
+          0       , 0       , 0 ,       1]
+
+
+#plane noise
+plane: 0
+#mono:0.01 stereo:0.005
+roll_n: 0.01
+#mono:0.01  stereo:0.005
+pitch_n: 0.01
+#mono:0.05 stereo:0.025
+zpw_n: 0.05
+
+#Multiple thread support
+multiple_thread: 1
+
+freq: 10                   # frequence (Hz) of publish tracking result. At least 10Hz for good estimation. If set 0, the frequence will be same as raw image
+F_threshold: 1.0           # ransac threshold (pixel)
+show_track: 1              # publish tracking image as topic
+flow_back: 1               # perform forward and backward optical flow to improve feature tracking accuracy
+
+#optimization parameters
+max_solver_time: 0.04      # max solver itration time (ms), to guarantee real time
+max_num_iterations: 8      # max solver itrations, to guarantee real time
+keyframe_parallax: 10.0    # keyframe selection threshold (pixel)
+
+acc_std_thd: 4.0           #加速度计偏置估计稳定的阈值
+gyn_std_thd: 0.1           #陀螺仪方差估计稳定的阈值
+#g_norm: 9.802              # gravity magnitude
+
+wheel: 1
+only_initial_with_wheel: 0 #只利用wheel进行初始化，不加入因子图
+
+estimate_wheel_intrinsic: 0   # 0  Have an accurate intrinsic parameters. We will trust the following sx, sy, sw, don't change it.
+  # 1  Have an initial guess about intrinsic parameters. We will optimize around your initial guess.
+  # 2  Don't know anything about intrinsic parameters. You don't need to give sx, sy, sw. We will try to calibrate it. Do some rotation movement at beginning.
+# If you choose 0 or 1, you should write down the following sx, sy, sw.
+# wheel intrinsic
+sx: 0.93   # default  0.95  please do not change !
+sy: 1.0
+sw: 1.0
+
+#unsynchronization parameters
+estimate_td: 0                    # online estimate time offset between camera and imu
+td: 0.0                       # initial value of time offset. unit: s. readed image clock + td = real image clock (IMU clock)
+# td:  -0.0102751  
+
+#unsynchronization parameters
+estimate_td_wheel: 0               # online estimate time offset between camera and wheel
+td_wheel: 0.0            # initial value of time offset. unit: s. readed wheel clock + td = real wheel clock (IMU clock)
+
+td_img: 0
+#loop closure parameters
+load_previous_pose_graph: 0        # load and reuse previous pose graph; load from 'pose_graph_save_path'
+pose_graph_save_path: " "
+save_image: 0                      # save image in pose graph for visualization prupose; you can close this function by setting 0

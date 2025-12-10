@@ -1,0 +1,14 @@
+
+build/
+/third_party/**/build_x*/
+/build_x*/
+/install_x*/
+/logs/
+.cache
+.build_logs/
+/.idea/
+/*.swp
+/*.swo
+/.cache
+to_install/
+data/
